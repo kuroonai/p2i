@@ -31,7 +31,7 @@ p2i
 
 ### The window
 
-- **Tabs** run across the top: six PDF tools on the left, six image tools on the right.
+- **Tabs** run across the top: six PDF tools on the left, six image tools on the right. In a narrow window the tabs switch to short names such as "Merge" and "PDF>Img".
 - **The green button** at the bottom of each tab starts the job. **Cancel** stops a job that is running, and **Open Output Folder** shows the results.
 - **The progress area** above the buttons shows what p2i is doing and reports when it is done.
 - **The status bar** at the very bottom shows the version, whether drag and drop is available, and whether Ghostscript was found.

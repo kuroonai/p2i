@@ -4,6 +4,7 @@ import sys
 import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
+from tkinter import font as tkfont
 from tkinter.filedialog import askopenfilename, askdirectory
 import multiprocessing
 from pathlib import Path
@@ -68,7 +69,7 @@ class P2IApp:
                              foreground=COLORS['success'], font=('Segoe UI', 9, 'bold'))
 
         # Set up main notebook
-        self.notebook = ttk.Notebook(root)
+        self.notebook = ttk.Notebook(root, style='Main.TNotebook')
         self.notebook.pack(fill="both", expand=True, padx=8, pady=(8, 4))
 
         # Detect CPU count for parallel processing
@@ -93,28 +94,35 @@ class P2IApp:
         # Support tab
         self.support_tab = SupportTab(self.notebook)
 
-        # Add PDF tabs (left group) with visual separator
-        self.notebook.add(self.pdf_merge_tab.frame, text=" Merge PDFs ")
-        self.notebook.add(self.pdf_split_tab.frame, text=" Split PDF ")
-        self.notebook.add(self.pdf_compress_tab.frame, text=" Compress PDF ")
-        self.notebook.add(self.pdf_to_image_tab.frame, text=" PDF to Image ")
-        self.notebook.add(self.pdf_security_tab.frame, text=" PDF Security ")
-        self.notebook.add(self.pdf_organizer_tab.frame, text=" PDF Organizer ")
-
-        # Separator tab (disabled visual divider)
+        # Tabs in display order: (frame, full label, short label).
+        # The short labels are used when the window is too narrow for the
+        # full ones, so a label is never cut off mid-word.
         sep_frame = ttk.Frame(self.notebook)
-        self.notebook.add(sep_frame, text=" | ", state="disabled")
+        self._tabs = [
+            (self.pdf_merge_tab.frame, "Merge PDFs", "Merge"),
+            (self.pdf_split_tab.frame, "Split PDF", "Split"),
+            (self.pdf_compress_tab.frame, "Compress PDF", "Compress"),
+            (self.pdf_to_image_tab.frame, "PDF to Image", "PDF>Img"),
+            (self.pdf_security_tab.frame, "PDF Security", "Security"),
+            (self.pdf_organizer_tab.frame, "PDF Organizer", "Organize"),
+            (sep_frame, "|", "|"),  # disabled visual divider between the groups
+            (self.image_to_pdf_tab.frame, "Image to PDF", "Img>PDF"),
+            (self.image_convert_tab.frame, "Convert Image", "Convert"),
+            (self.image_resize_tab.frame, "Resize Image", "Resize"),
+            (self.image_batch_tab.frame, "Batch Process", "Batch"),
+            (self.image_watermark_tab.frame, "Watermark", "Watermark"),
+            (self.image_metadata_tab.frame, "Metadata", "Metadata"),
+            (self.support_tab.frame, "Support p2i", "Support"),
+        ]
+        for frame, label, _short in self._tabs:
+            self.notebook.add(frame, text=label)
+        self.notebook.tab(sep_frame, state="disabled")
 
-        # Add Image tabs (right group)
-        self.notebook.add(self.image_to_pdf_tab.frame, text=" Image to PDF ")
-        self.notebook.add(self.image_convert_tab.frame, text=" Convert Image ")
-        self.notebook.add(self.image_resize_tab.frame, text=" Resize Image ")
-        self.notebook.add(self.image_batch_tab.frame, text=" Batch Process ")
-        self.notebook.add(self.image_watermark_tab.frame, text=" Watermark ")
-        self.notebook.add(self.image_metadata_tab.frame, text=" Metadata ")
-
-        # Support tab at the end
-        self.notebook.add(self.support_tab.frame, text=" Support p2i ")
+        self._tab_level = None
+        self._fit_tabs()
+        # Below this width even the most compact tab bar would be cut off.
+        self.root.minsize(self._tab_bar_width(len(self._TAB_LEVELS) - 1) + 24, 520)
+        self.notebook.bind("<Configure>", self._fit_tabs, add="+")
 
         # Tab index map for easy reference
         self._tab_indices = {
@@ -143,6 +151,49 @@ class P2IApp:
 
         # Handle application close
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    # Tab bar layouts, roomiest first: (use short labels, font size, side padding).
+    _TAB_LEVELS = [
+        (False, 10, 14),
+        (False, 10, 8),
+        (False, 9, 5),
+        (True, 9, 8),
+        (True, 9, 4),
+    ]
+    # Space ttk adds around each tab label besides our padding, in pixels.
+    _TAB_EXTRA = 6
+
+    def _tab_bar_width(self, level):
+        """Width the whole tab bar needs at a level, so no label is cut off."""
+        short, size, pad = self._TAB_LEVELS[level]
+        family = FONTS['body'][0]
+        normal = tkfont.Font(family=family, size=size)
+        bold = tkfont.Font(family=family, size=size, weight="bold")
+        labels = [s if short else full for _frame, full, s in self._tabs]
+        # The selected tab is bold and could be any of them: allow for the
+        # one that grows the most.
+        bold_growth = max(bold.measure(text) - normal.measure(text) for text in labels)
+        return (sum(normal.measure(text) + 2 * pad + self._TAB_EXTRA for text in labels)
+                + bold_growth + 12)
+
+    def _fit_tabs(self, event=None):
+        """Pick the roomiest tab layout that fits the current window width."""
+        if event is not None and event.widget is not self.notebook:
+            return
+        available = self.notebook.winfo_width()
+        last = len(self._TAB_LEVELS) - 1
+        level = next((i for i in range(last) if self._tab_bar_width(i) <= available), last)
+        if available <= 1:
+            level = 0  # not laid out yet
+        if level == self._tab_level:
+            return
+        self._tab_level = level
+        short, size, pad = self._TAB_LEVELS[level]
+        family = FONTS['body'][0]
+        self.style.configure('Main.TNotebook.Tab', font=(family, size), padding=(pad, 8))
+        self.style.map('Main.TNotebook.Tab', font=[('selected', (family, size, 'bold'))])
+        for frame, full, short_label in self._tabs:
+            self.notebook.tab(frame, text=short_label if short else full)
 
     def _set_window_icon(self, window):
         """Set the p2i icon on any Tk or Toplevel window."""

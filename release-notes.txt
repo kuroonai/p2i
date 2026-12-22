@@ -4,6 +4,7 @@
 - **Drag and drop works again.** Files dropped on the window were received but never passed to the open tab.
 - Dropping files on the Merge PDFs and Image to PDF tabs, and opening recent files there, no longer fails.
 - The window now opens maximized on Linux instead of failing at startup.
+- **Tab names are no longer cut off.** The tab bar tightens its spacing, then switches to short names, as the window gets narrower.
 - **PDF to Image works out of the box.** It no longer needs Poppler installed; on Windows it previously failed without it.
 
 ### Security
