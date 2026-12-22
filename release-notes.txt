@@ -5,6 +5,11 @@
 - Dropping files on the Merge PDFs and Image to PDF tabs, and opening recent files there, no longer fails.
 - The window now opens maximized on Linux instead of failing at startup.
 
+### Security
+- **Password protection:** a PDF protected without an owner password now gets a random one, so its restrictions can no longer be removed with an empty password.
+- **Password protection:** if encryption fails, p2i now stops and shows the error instead of saving an unprotected file.
+- **Open output folder (macOS, Linux):** folder names containing special characters can no longer be run as commands.
+
 ### Packaging
 - p2i is now on PyPI as `p2i-tool` (`pip install p2i-tool`, then run `p2i`). The code moved into a `p2i` package and the app icon ships with it.
 - `pdf2image` is now declared as a dependency.
