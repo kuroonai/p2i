@@ -168,7 +168,8 @@ jobs:
         with:
           name: python-package
           path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      # Pinned to a commit so a moved tag cannot change what publishes.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
 
   github-release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -182,8 +183,9 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          name: p2i ${{ github.ref_name }}
-          body_path: release-notes.txt
-          files: artifacts/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" artifacts/*
+          --title "p2i $GITHUB_REF_NAME" --notes-file release-notes.txt
