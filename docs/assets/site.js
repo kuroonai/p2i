@@ -1,3 +1,18 @@
+// Marks that scripts run, so sections can ease in; without it everything is simply visible.
+document.documentElement.classList.add('js');
+(function () {
+  var parts = document.querySelectorAll('.tools, .install, .facts');
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('shown'); seen.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    parts.forEach(function (el) { el.classList.add('reveal'); seen.observe(el); });
+  }
+  var mast = document.querySelector('.masthead');
+  var lift = function () { mast.classList.toggle('raised', window.scrollY > 8); };
+  window.addEventListener('scroll', lift, { passive: true }); lift();
+})();
+
 // Home page: the tool browser swaps the screenshot, like switching tabs in the app.
 (function () {
   var tabs = document.querySelectorAll('.tool-tabs [role="tab"]');
@@ -5,14 +20,29 @@
   var shot = document.getElementById('tool-shot');
   var text = document.getElementById('tool-text');
   var link = document.getElementById('tool-link');
+  var latest = 0;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function select(tab) {
     tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); t.tabIndex = t === tab ? 0 : -1; });
     var name = tab.textContent.trim();
-    shot.src = 'assets/screens/' + tab.dataset.shot + '.png';
-    shot.alt = 'The ' + name + ' tab in p2i';
-    text.textContent = tab.dataset.text;
-    link.textContent = 'How to use ' + name;
-    link.href = 'manual.html#' + tab.dataset.anchor;
+    var src = 'assets/screens/' + tab.dataset.shot + '.png';
+    var view = shot.closest('.tool-view');
+    var ticket = ++latest;
+    // Fade out, swap once the new picture has loaded, fade back in.
+    var next = new Image();
+    var faded = new Promise(function (done) { setTimeout(done, still ? 0 : 280); });
+    var loaded = new Promise(function (done) { next.onload = next.onerror = done; });
+    next.src = src;
+    view.classList.add('swapping');
+    Promise.all([faded, loaded]).then(function () {
+      if (ticket !== latest) return;
+      shot.src = src;
+      shot.alt = 'The ' + name + ' tab in p2i';
+      text.textContent = tab.dataset.text;
+      link.textContent = 'How to use ' + name;
+      link.href = 'manual.html#' + tab.dataset.anchor;
+      view.classList.remove('swapping');
+    });
   }
   tabs.forEach(function (tab, i) {
     tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
