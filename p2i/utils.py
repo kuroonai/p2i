@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 import threading
 import tkinter as tk
@@ -121,10 +122,10 @@ def open_output_folder(folder_path):
     if os.name == 'nt':  # Windows
         os.startfile(folder_path)
     elif os.name == 'posix':  # macOS or Linux
-        if sys.platform == 'darwin':  # macOS
-            os.system(f'open "{folder_path}"')
-        else:  # Linux
-            os.system(f'xdg-open "{folder_path}"')
+        # No shell, and an absolute path, so nothing in the folder name can
+        # be read as a command or an option.
+        opener = 'open' if sys.platform == 'darwin' else 'xdg-open'
+        subprocess.run([opener, os.path.abspath(folder_path)], check=False)
 
 def format_file_size(size_in_bytes):
     """Format file size in a human-readable format"""

@@ -1,5 +1,6 @@
 # pdf_security_tab.py
 import os
+import secrets
 import threading
 from pathlib import Path
 import tkinter as tk
@@ -344,8 +345,10 @@ class PDFSecurityTab:
                 self._process_pdf(output_path)
             
         except Exception as e:
-            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to process PDF: {str(e)}"))
-            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {str(e)}"))
+            # Keep the text: "e" is gone by the time these callbacks run.
+            msg = str(e)
+            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to process PDF: {msg}"))
+            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {msg}"))
             # Delete partial output
             if os.path.exists(output_path):
                 try:
@@ -458,35 +461,10 @@ class PDFSecurityTab:
                 self.frame.winfo_toplevel().after(0, lambda: self.status_var.set("Applying security settings..."))
                 self.frame.winfo_toplevel().after(0, lambda: self.progress_var.set(80))
                 
-                try:
-                    # Get permission flags
-                    permissions = 0
-                    if self.allow_printing.get():
-                        permissions |= 4  # Print document
-                    if self.allow_copying.get():
-                        permissions |= 16  # Copy content
-                    if self.allow_modification.get():
-                        permissions |= 8  # Modify contents
-                    
-                    # Try newer PyPDF2 API first
-                    try:
-                        writer.encrypt(
-                            user_password=self.user_password.get() if self.user_password.get() else "",
-                            owner_password=self.owner_password.get() if self.owner_password.get() else "",
-                            use_128bit=True,
-                            permissions_flag=permissions
-                        )
-                    except TypeError:
-                        # Fall back to older PyPDF2 API
-                        writer.encrypt(
-                            user_pwd=self.user_password.get() if self.user_password.get() else "",
-                            owner_pwd=self.owner_password.get() if self.owner_password.get() else "",
-                            use_128bit=True
-                        )
-                except Exception as e:
-                    self.frame.winfo_toplevel().after(0, lambda err=str(e): 
-                        messagebox.showwarning("Warning", f"Failed to apply password protection: {err}"))
-            
+                # A failure here must stop the run: saving anyway would hand
+                # back an unprotected file that looks secured.
+                self._apply_password(writer)
+
             # Save the output file
             self.frame.winfo_toplevel().after(0, lambda: self.status_var.set("Saving output file..."))
             self.frame.winfo_toplevel().after(0, lambda: self.progress_var.set(90))
@@ -511,6 +489,36 @@ class PDFSecurityTab:
             error_msg = str(e)
             raise Exception(f"Failed to process PDF: {error_msg}")
     
+    def _apply_password(self, writer):
+        """Encrypt the writer with the passwords and permissions from the form."""
+        permissions = 0
+        if self.allow_printing.get():
+            permissions |= 4  # Print document
+        if self.allow_copying.get():
+            permissions |= 16  # Copy content
+        if self.allow_modification.get():
+            permissions |= 8  # Modify contents
+
+        user_password = self.user_password.get() or ""
+        # An empty owner password would let anyone lift the restrictions, so
+        # use an unguessable one when none was given.
+        owner_password = self.owner_password.get() or secrets.token_urlsafe(32)
+
+        try:
+            writer.encrypt(
+                user_password=user_password,
+                owner_password=owner_password,
+                use_128bit=True,
+                permissions_flag=permissions
+            )
+        except TypeError:
+            # Fall back to older PyPDF2 API
+            writer.encrypt(
+                user_pwd=user_password,
+                owner_pwd=owner_password,
+                use_128bit=True
+            )
+
     def _add_watermark_to_page(self, page, page_index):
         """Add watermark to a PDF page"""
         # Get page dimensions
