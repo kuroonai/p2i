@@ -99,15 +99,17 @@ jobs:
       - name: Read version
         id: v
         run: echo "version=$(python3 -c "exec(open('p2i/version.py').read()); print(VERSION)")" >> "$GITHUB_OUTPUT"
+      # The executable cannot be called "p2i": on Linux that name is taken by
+      # the p2i package folder that sits next to it.
       - name: Build with Nuitka
         run: >
           venv/bin/python -m nuitka --standalone
           --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i
-          --output-filename=p2i --output-dir=dist
+          --output-filename=p2i.bin --output-dir=dist
           --assume-yes-for-downloads main.py
       - name: Check that the built app starts
         run: |
-          timeout 20 xvfb-run -a dist/main.dist/p2i || code=$?
+          timeout 20 xvfb-run -a dist/main.dist/p2i.bin || code=$?
           # 124 = still running when the timeout hit, which is what we want.
           [ "${code:-0}" = 124 ] || { echo "app exited with ${code:-0}"; exit 1; }
       - name: Build AppImage
