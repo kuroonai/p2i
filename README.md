@@ -35,14 +35,12 @@ The application requires Python 3.9 or higher and several dependencies.
 
 #### On macOS
 ```bash
-brew install poppler
 brew install ghostscript  # For enhanced PDF compression
 ```
 
 #### On Linux (Ubuntu/Debian)
 ```bash
 sudo apt-get update
-sudo apt-get install -y poppler-utils
 sudo apt-get install -y ghostscript  # For enhanced PDF compression
 sudo apt-get install python3-tk
 ```
@@ -75,7 +73,7 @@ conda activate p2i
 conda install -c conda-forge pillow pypdf2 reportlab tk
 
 # Some packages might need pip
-pip install pdf2image pypdfium2 tqdm
+pip install pypdfium2
 ```
 
 ### Step 3: Install Python Requirements

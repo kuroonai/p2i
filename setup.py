@@ -32,7 +32,6 @@ setup(
         "pypdfium2>=3.3.0",
         "reportlab>=3.6.0",
         "PyPDF2>=2.0.0",
-        "pdf2image>=1.16.0",
         "tkinterdnd2>=0.3.0",
     ],
     entry_points={

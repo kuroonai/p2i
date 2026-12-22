@@ -4,9 +4,39 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
-from pdf2image import convert_from_path
+import pypdfium2 as pdfium
 from . import utils
 from .styles import COLORS, FONTS
+
+
+def pdf_page_count(pdf_path):
+    """Number of pages in a PDF."""
+    pdf = pdfium.PdfDocument(pdf_path)
+    try:
+        return len(pdf)
+    finally:
+        pdf.close()
+
+
+def render_pages(pdf_path, dpi, first_page, last_page):
+    """Render pages first_page..last_page (1-based, inclusive) as RGB images.
+
+    Uses pypdfium2, which needs no external program such as Poppler.
+    """
+    pdf = pdfium.PdfDocument(pdf_path)
+    try:
+        images = []
+        for number in range(first_page, min(last_page, len(pdf)) + 1):
+            page = pdf[number - 1]
+            try:
+                # PDF units are points, 72 to the inch.
+                image = page.render(scale=dpi / 72).to_pil()
+            finally:
+                page.close()
+            images.append(image if image.mode == "RGB" else image.convert("RGB"))
+        return images
+    finally:
+        pdf.close()
 
 class PDFToImageTab:
     def __init__(self, parent, n_cpu):
@@ -186,17 +216,14 @@ class PDFToImageTab:
     
     def _get_page_count_thread(self):
         try:
-            # Import here to avoid circular import
-            from pdf2image.pdf2image import pdfinfo_from_path
-            
-            info = pdfinfo_from_path(self.pdf_path.get())
-            self.total_pages = info["Pages"]
+            self.total_pages = pdf_page_count(self.pdf_path.get())
             
             # Update UI in the main thread
             self.frame.winfo_toplevel().after(0, self._update_page_count_ui)
         except Exception as e:
-            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to get page count: {str(e)}"))
-            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {str(e)}"))
+            msg = str(e)  # "e" is gone by the time these callbacks run
+            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to get page count: {msg}"))
+            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {msg}"))
     
     def _update_page_count_ui(self):
         self.end_page.set(self.total_pages)
@@ -230,7 +257,7 @@ class PDFToImageTab:
     def _preview_page_thread(self, page_num):
         try:
             # Convert the page
-            images = convert_from_path(
+            images = render_pages(
                 self.pdf_path.get(), 
                 dpi=self.dpi.get(), 
                 first_page=page_num, 
@@ -246,8 +273,9 @@ class PDFToImageTab:
                 
             self.frame.winfo_toplevel().after(0, lambda: self.status_var.set("Preview generated"))
         except Exception as e:
-            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to generate preview: {str(e)}"))
-            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {str(e)}"))
+            msg = str(e)  # "e" is gone by the time these callbacks run
+            self.frame.winfo_toplevel().after(0, lambda: messagebox.showerror("Error", f"Failed to generate preview: {msg}"))
+            self.frame.winfo_toplevel().after(0, lambda: self.status_var.set(f"Error: {msg}"))
     
     def _display_preview(self, img):
         # Calculate the ratio to fit the image within the canvas
@@ -362,7 +390,7 @@ class PDFToImageTab:
                 self.frame.winfo_toplevel().after(0, lambda p=current_page: self.status_var.set(f"Converting page {p}..."))
                 
                 # Convert single page
-                images = convert_from_path(
+                images = render_pages(
                     self.pdf_path.get(),
                     dpi=self.dpi.get(),
                     first_page=current_page,
@@ -428,9 +456,7 @@ class PDFToImageTab:
             
             try:
                 # Get the total pages for this PDF
-                from pdf2image.pdf2image import pdfinfo_from_path
-                info = pdfinfo_from_path(pdf_path)
-                total_pages = info["Pages"]
+                total_pages = pdf_page_count(pdf_path)
                 
                 # Determine page range
                 start_page = self.start_page.get()
@@ -445,7 +471,7 @@ class PDFToImageTab:
                     page_end = min(page_start + batch_size - 1, end_page)
                     
                     # Convert batch of pages
-                    images = convert_from_path(
+                    images = render_pages(
                         pdf_path,
                         dpi=self.dpi.get(),
                         first_page=page_start,

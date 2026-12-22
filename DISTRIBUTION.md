@@ -51,9 +51,7 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     install_requires=[
-        "pdf2image>=1.16.3",
         "Pillow>=9.0.0",
-        "tqdm>=4.64.1",
         "pypdfium2>=3.3.0",
         "reportlab>=3.6.0",
         "PyPDF2>=2.0.0",
@@ -370,7 +368,6 @@ parts:
       - python3-tk
       - python3-pil
       - ghostscript
-      - poppler-utils
 ```
 
 2. Build the snap package:
