@@ -53,7 +53,6 @@ class PDFToImageTab:
         self.format = tk.StringVar(value="jpg")
         self.batch_mode = tk.BooleanVar(value=False)
         self.n_cpu = n_cpu
-        self.threads = tk.IntVar(value=self.n_cpu)
         self.total_pages = 0
         self.preview_image = None
         self.progress_var = tk.DoubleVar(value=0.0)
@@ -125,14 +124,10 @@ class PDFToImageTab:
         format_combo = ttk.Combobox(options_frame, textvariable=self.format, values=["jpg", "png", "tiff", "bmp"], width=8)
         format_combo.grid(row=1, column=3, sticky="w", padx=5, pady=5)
         
-        # Thread selection
-        ttk.Label(options_frame, text="Threads:").grid(row=2, column=0, sticky="w", padx=5, pady=5)
-        ttk.Spinbox(options_frame, from_=1, to=self.n_cpu, textvariable=self.threads, width=10).grid(row=2, column=1, sticky="w", padx=5, pady=5)
-        
         # Maximum compression quality slider
-        ttk.Label(options_frame, text="Quality:").grid(row=2, column=2, sticky="w", padx=5, pady=5)
+        ttk.Label(options_frame, text="Quality:").grid(row=2, column=0, sticky="w", padx=5, pady=5)
         quality_scale = ttk.Scale(options_frame, from_=10, to=100, variable=self.quality, orient="horizontal")
-        quality_scale.grid(row=2, column=3, sticky="ew", padx=5, pady=5)
+        quality_scale.grid(row=2, column=1, columnspan=3, sticky="ew", padx=5, pady=5)
         
         self.quality_label = ttk.Label(options_frame, text=f"{self.quality.get()}%")
         self.quality_label.grid(row=2, column=4, sticky="w", padx=5, pady=5)

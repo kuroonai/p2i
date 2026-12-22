@@ -2,6 +2,8 @@
 
 p2i is a free, open-source desktop app for everyday PDF and image work: merge, split, compress, convert, protect, watermark and organize, all from one window. It runs on Windows, Linux and macOS.
 
+**[Website](https://kuroonai.github.io/p2i/)** · **[User manual](https://kuroonai.github.io/p2i/manual.html)**
+
 ## Install
 
 ### Installers

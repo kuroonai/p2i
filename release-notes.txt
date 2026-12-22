@@ -15,6 +15,10 @@
 - p2i is now on PyPI as `p2i-tool` (`pip install p2i-tool`, then run `p2i`). The code moved into a `p2i` package and the app icon ships with it.
 - Installers for Windows (.exe), Linux (.AppImage) and macOS (.dmg, Apple Silicon) are built automatically for every release.
 
+### Documentation
+- New website and illustrated user manual at https://kuroonai.github.io/p2i/
+- Removed the Threads setting from PDF to Image; it never had any effect.
+
 ### Notes
 - The macOS and Windows builds are not code-signed, so the system asks for confirmation the first time you open them.
 - Ghostscript (optional, for best PDF compression) is installed separately; see the README.

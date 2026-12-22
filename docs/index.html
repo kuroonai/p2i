@@ -1,0 +1,70 @@
+---
+layout: default
+title: p2i - PDF and image tools in one window
+description: A free desktop app for Windows, Linux and macOS that merges, splits, compresses, converts, protects and watermarks PDFs and images.
+---
+<main id="main">
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>Twelve PDF and image tools. One window.</h1>
+    <p class="lede">Merge, split, compress, convert, protect and watermark. p2i is free, open source, and works on your own computer: no file is uploaded anywhere.</p>
+    <p class="actions">
+      <a class="button primary" id="download" href="https://github.com/kuroonai/p2i/releases/latest">Download p2i</a>
+      <a class="button" href="manual.html">Read the manual</a>
+    </p>
+    <p class="fineprint" id="download-note">For Windows, Linux and macOS. Or <code>pip install p2i-tool</code>.</p>
+  </div>
+</section>
+
+<section class="tools" aria-labelledby="tools-title">
+  <h2 id="tools-title">Pick a tab, add your files, press the green button</h2>
+  <div class="tool-browser">
+    <div class="tool-tabs" role="tablist" aria-label="Tools">
+      <p class="tool-group" id="g-pdf">PDF tools</p>
+      <button role="tab" data-shot="merge" data-anchor="merge-pdfs" data-text="Combine several PDFs into one, in the order you choose.">Merge PDFs</button>
+      <button role="tab" data-shot="split" data-anchor="split-pdf" data-text="Pull out a page range, a list of pages, or every Nth page.">Split PDF</button>
+      <button role="tab" data-shot="compress" data-anchor="compress-pdf" data-text="Shrink a PDF with Low, Medium, High or Custom presets and see the size before and after.">Compress PDF</button>
+      <button role="tab" data-shot="pdf-to-image" data-anchor="pdf-to-image" data-text="Turn pages into JPG, PNG, TIFF or BMP at any resolution, one file or a whole folder.">PDF to Image</button>
+      <button role="tab" data-shot="security" data-anchor="pdf-security" data-text="Add or remove a password, limit printing and copying, and stamp a watermark.">PDF Security</button>
+      <button role="tab" data-shot="organizer" data-anchor="pdf-organizer" aria-selected="true" data-text="Reorder, rotate, delete, duplicate and extract pages, and insert blank ones, with a live preview.">PDF Organizer</button>
+      <p class="tool-group" id="g-img">Image tools</p>
+      <button role="tab" data-shot="image-to-pdf" data-anchor="image-to-pdf" data-text="Build a PDF from pictures, with page size, orientation and margins.">Image to PDF</button>
+      <button role="tab" data-shot="convert-image" data-anchor="convert-image" data-text="Convert between PNG, JPG, BMP, WEBP, TIFF, GIF and ICO.">Convert Image</button>
+      <button role="tab" data-shot="resize-image" data-anchor="resize-image" data-text="Scale by percentage, exact size or longest side, keeping the proportions.">Resize Image</button>
+      <button role="tab" data-shot="batch-process" data-anchor="batch-process" data-text="Resize, convert, adjust or optimize a whole folder of images in one go.">Batch Process</button>
+      <button role="tab" data-shot="watermark" data-anchor="watermark" data-text="Overlay text or a logo, with opacity, position, rotation and tiling.">Watermark</button>
+      <button role="tab" data-shot="metadata" data-anchor="metadata" data-text="See an image's EXIF data, copy it, or strip it from one image or many.">Metadata</button>
+    </div>
+    <div class="tool-view" role="tabpanel" aria-live="polite">
+      <figure class="sheets">
+        <img id="tool-shot" src="assets/screens/organizer.png" width="1442" height="893" alt="The PDF Organizer tab in p2i">
+      </figure>
+      <p id="tool-text">Reorder, rotate, delete, duplicate and extract pages, and insert blank ones, with a live preview.</p>
+      <p><a id="tool-link" href="manual.html#pdf-organizer">How to use PDF Organizer</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Install</h2>
+  <p>Download the file for your system from the <a href="https://github.com/kuroonai/p2i/releases/latest">latest release</a>.</p>
+  <table>
+    <thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr data-os="windows"><th scope="row">Windows 10/11</th><td><code>p2i-…-setup.exe</code></td><td>Run it and follow the wizard.</td></tr>
+      <tr data-os="linux"><th scope="row">Linux, x86_64</th><td><code>p2i-…-x86_64.AppImage</code></td><td>Make it executable with <code>chmod +x</code>, then run it.</td></tr>
+      <tr data-os="mac"><th scope="row">macOS, Apple Silicon</th><td><code>p2i-…-macos-arm64.dmg</code></td><td>Open it and drag p2i to Applications.</td></tr>
+      <tr><th scope="row">Any, with Python 3.9+</th><td><code>pip install p2i-tool</code></td><td>Then run <code>p2i</code>.</td></tr>
+    </tbody>
+  </table>
+  <p class="fineprint">The installers are not code-signed, so Windows and macOS ask you to confirm the first time. For the best PDF compression, also install the free <a href="manual.html#ghostscript">Ghostscript</a>; everything else works without it.</p>
+</section>
+
+<section class="facts" aria-label="Good to know">
+  <div><h3>Your files stay with you</h3><p>p2i does all its work on your computer. It needs no account and no internet connection.</p></div>
+  <div><h3>Drag and drop</h3><p>Drop PDFs or pictures on the window and they land in the tab you have open.</p></div>
+  <div><h3>Free and open</h3><p>MIT licensed. Read the code, report a problem, or send a fix on <a href="https://github.com/kuroonai/p2i">GitHub</a>.</p></div>
+</section>
+
+</main>
