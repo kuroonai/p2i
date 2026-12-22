@@ -44,11 +44,18 @@ def test_tab_bar_fits(app, sized, width):
     assert all(notebook.tab(i, "text") in allowed for i in range(notebook.index("end")))
 
 
-def test_wide_window_uses_full_names_and_narrow_uses_short(app, sized):
-    notebook = sized(1700)
-    assert notebook.tab(0, "text") == "Merge PDFs"
+def test_narrow_window_uses_short_names(app, sized):
     notebook = sized(800)
     assert notebook.tab(0, "text") == "Merge"
+
+
+def test_wide_window_uses_full_names(app, sized):
+    notebook = sized(1700)
+    if notebook.winfo_width() < app._tab_bar_width(0):
+        # The window manager caps a window at the screen size, and CI
+        # screens are small.
+        pytest.skip(f"screen too narrow: window is only {notebook.winfo_width()} px wide")
+    assert notebook.tab(0, "text") == "Merge PDFs"
 
 
 def test_window_cannot_shrink_below_the_tab_bar(app):
