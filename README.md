@@ -1,204 +1,93 @@
-# p2i - Advanced PDF & Image Processing Tool
+# p2i - PDF & Image Processing Tool
 
-p2i (PDF & Image) is a comprehensive GUI application for PDF and image operations, including:
+p2i is a free, open-source desktop app for everyday PDF and image work: merge, split, compress, convert, protect, watermark and organize, all from one window. It runs on Windows, Linux and macOS.
 
-**PDF Tools:**
+## Install
 
-- PDF merging, splitting, and page organizing
-- PDF compression (Ghostscript, PyPDF2, image-based with presets)
-- PDF to image conversion
-- PDF security (passwords, permissions) & watermarking
+### Installers
 
-**Image Tools:**
+Download the latest version from [GitHub Releases](https://github.com/kuroonai/p2i/releases).
 
-- Image format conversion (PNG, JPG, BMP, WEBP, TIFF, GIF, ICO)
-- Image resizing/scaling with aspect ratio control
-- Batch image processing (resize, convert, adjust, optimize)
-- Image watermarking (text or image overlay)
-- Image metadata (EXIF) viewer and stripper
-- Image to PDF conversion
+| System | File | How to install |
+| --- | --- | --- |
+| Windows 10/11 | `p2i-<version>-setup.exe` | Run it and follow the wizard, then start p2i from the Start menu. |
+| Linux (x86_64) | `p2i-<version>-x86_64.AppImage` | `chmod +x p2i-*.AppImage`, then run it. |
+| macOS (Apple Silicon) | `p2i-<version>-macos-arm64.dmg` | Open it and drag p2i to Applications. |
 
-## Prerequisites
+The installers are not code-signed, so Windows SmartScreen and macOS Gatekeeper ask for confirmation the first time. On macOS, right-click the app and choose Open.
 
-The application requires Python 3.9 or higher and several dependencies.
+### With pip
 
-## Installation
-
-### Step 1: Install Required OS Dependencies
-
-#### On Windows
-1. For basic functionality, no additional OS dependencies are required.
-2. For enhanced PDF compression, install Ghostscript:
-   - Download from the [official website](https://www.ghostscript.com/releases/gsdnld.html)
-   - Choose the appropriate version (32-bit or 64-bit)
-   - Run the installer and follow the wizard
-
-#### On macOS
-```bash
-brew install ghostscript  # For enhanced PDF compression
-```
-
-#### On Linux (Ubuntu/Debian)
-```bash
-sudo apt-get update
-sudo apt-get install -y ghostscript  # For enhanced PDF compression
-sudo apt-get install python3-tk
-```
-
-### Step 2: Create a Virtual Environment (Optional but Recommended)
-
-#### Using venv
-
-```bash
-# Create a virtual environment
-python -m venv p2i-env
-
-# Activate the virtual environment
-# On Windows:
-p2i-env\Scripts\activate
-# On macOS/Linux:
-source p2i-env/bin/activate
-```
-
-#### Using Conda
-
-```bash
-# Create a new conda environment
-conda create -n p2i python=3.9
-
-# Activate the environment
-conda activate p2i
-
-# Install conda packages (when available)
-conda install -c conda-forge pillow pypdf2 reportlab tk
-
-# Some packages might need pip
-pip install pypdfium2
-```
-
-### Step 3: Install Python Requirements
-
-```bash
-pip install -r requirements.txt
-```
-
-## Running the Application
-
-After installation, you can run the application:
-
-```bash
-python main.py
-```
-
-For convenience, you can also create a launcher script:
-
-**Windows (launch.bat)**:
-```bat
-@echo off
-start pythonw main.py
-```
-
-**macOS/Linux (launch.sh)**:
-```bash
-#!/bin/bash
-python main.py &
-```
-Make it executable: `chmod +x launch.sh`
-
-## Features
-
-### PDF Tools
-
-- **Merge PDFs** — Combine multiple PDFs into a single document with drag-and-drop reordering
-- **Split PDF** — Extract page ranges, specific pages, or every Nth page
-- **Compress PDF** — Multiple methods (Ghostscript, PyPDF2, image-based) with Low/Medium/High/Custom presets, DPI and quality controls, before/after size comparison
-- **PDF to Image** — Convert pages to JPG, PNG, TIFF, BMP with adjustable DPI and batch mode
-- **PDF Security** — Password protection, permission controls, text/image watermarks
-- **PDF Organizer** — Visual page management: reorder, delete, insert blank, rotate, extract, duplicate
-
-### Image Tools
-
-- **Image to PDF** — Create PDFs from multiple images with page size, orientation, and margin options
-- **Convert Image** — Format conversion between PNG, JPG, BMP, WEBP, TIFF, GIF, ICO with quality controls
-- **Resize Image** — Scale by percentage, exact dimensions, or max dimension with aspect ratio lock
-- **Batch Process** — Bulk resize, convert, adjust (brightness/contrast/sharpness/filters), optimize
-- **Watermark** — Text or image overlay with opacity, position, rotation, and tile mode
-- **Metadata** — View EXIF data, copy to clipboard, strip metadata from single or batch images
-
-## Troubleshooting
-
-### Common Issues
-
-1. **PDF Conversion Fails**
-   - Ensure you have installed all required dependencies
-   - Check if the PDF is password-protected
-   - Try with a lower DPI setting for very large PDFs
-
-2. **Missing Output Files**
-   - Verify you have write permissions for the output directory
-   - Check if the output folder exists
-
-3. **Application Freezes**
-   - For very large PDFs, the application may appear to freeze during processing
-   - Be patient or try processing fewer pages at once
-
-4. **Poor Compression Results**
-   - Install Ghostscript for best compression results
-   - Try different compression methods for different types of PDFs
-   - Some PDFs may already be highly optimized and won't compress further
-
-5. **Security Tab Issues**
-   - If experiencing issues with password protection, ensure you've entered at least one password
-   - Some PDFs may have restrictions that prevent modifications
-
-### Error Messages
-
-If you encounter error messages, they will appear in dialog boxes with details about the issue. Most common errors are related to:
-- Invalid file paths
-- File permission issues
-- Memory limitations with very large files
-- Missing dependencies
-
-## Install with pip
+Requires Python 3.9 or newer with Tk.
 
 ```bash
 pip install p2i-tool
 p2i
 ```
 
-The PyPI project is named `p2i-tool`; the command is `p2i`.
+The PyPI project is named `p2i-tool`; the command and the import name are `p2i`.
 
-## Releasing
-
-Releases are built by [.github/workflows/release.yml](.github/workflows/release.yml). Update `p2i/version.py` and `release-notes.txt`, run `python tests/check_release.py`, then push a tag such as `v1.1.1`. The workflow tests, builds the Windows installer, Linux AppImage, macOS disk image and Python package, publishes to PyPI and creates the GitHub release.
-
-## Pre-built Installers
-
-### Windows
-
-1. Download the installer from [GitHub Releases](https://github.com/kuroonai/p2i/releases)
-2. Run `p2i-1.1.0-setup.exe` and follow the wizard
-3. Launch p2i from the Start menu or desktop shortcut
-
-### Building from source (Nuitka)
+### From source
 
 ```bash
-python -m nuitka --standalone --mingw64 --windows-console-mode=disable \
-  --windows-icon-from-ico=p2i/resources/icon/app_icon.ico \
-  --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i \
-  --output-filename=p2i.exe --output-dir=dist \
-  --assume-yes-for-downloads main.py
+git clone https://github.com/kuroonai/p2i.git
+cd p2i
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
 ```
 
-Then use the included `installer.iss` with [Inno Setup](https://jrsoftware.org/isinfo.php) to create the installer.
+On Debian/Ubuntu, install Tk first: `sudo apt-get install python3-tk`.
 
-## Testing before a release
+## Features
+
+### PDF tools
+
+- **Merge PDFs** — Combine several PDFs into one, in the order you choose
+- **Split PDF** — Extract page ranges, specific pages, or every Nth page
+- **Compress PDF** — Ghostscript, PyPDF2 or image-based methods with Low/Medium/High/Custom presets, DPI and quality controls, and a before/after size comparison
+- **PDF to Image** — Convert pages to JPG, PNG, TIFF or BMP at any DPI, one file or a whole folder
+- **PDF Security** — Password protection, permission controls, text and image watermarks
+- **PDF Organizer** — Reorder, delete, rotate, duplicate and extract pages, and insert blank ones, with thumbnails
+
+### Image tools
+
+- **Image to PDF** — Build a PDF from images with page size, orientation and margin options
+- **Convert Image** — Convert between PNG, JPG, BMP, WEBP, TIFF, GIF and ICO with quality controls
+- **Resize Image** — Scale by percentage, exact dimensions or longest side, with aspect ratio lock
+- **Batch Process** — Resize, convert, adjust (brightness, contrast, sharpness, filters) and optimize in bulk
+- **Watermark** — Text or image overlay with opacity, position, rotation and tile mode
+- **Metadata** — View EXIF data, copy it to the clipboard, strip it from one image or many
+
+### Drag and drop
+
+Drag files from your file manager onto the window and they are added to the tab that is showing: PDFs on the PDF tabs, images on the image tabs. The status bar shows whether drag and drop is available.
+
+## Optional: Ghostscript
+
+p2i works without any other software. For the best PDF compression, install [Ghostscript](https://www.ghostscript.com/releases/gsdnld.html):
+
+- **Windows:** run the installer from the Ghostscript site
+- **macOS:** `brew install ghostscript`
+- **Debian/Ubuntu:** `sudo apt-get install ghostscript`
+
+p2i finds Ghostscript automatically and shows its status in the Compress PDF tab and the status bar.
+
+## Troubleshooting
+
+- **Drag and drop does nothing on Windows** — Don't run p2i as administrator. Windows blocks drops from a normal Explorer window into an elevated app.
+- **The app seems frozen on a large PDF** — It is still working. Try a lower DPI or fewer pages at a time.
+- **Compression barely shrinks the file** — Install Ghostscript, or try another method. Some PDFs are already optimized.
+- **A PDF cannot be opened or changed** — It may be password-protected. Remove the password in the PDF Security tab (you need the current password).
+- **No output files** — Check that you can write to the output folder.
+
+Found a bug? Open an [issue](https://github.com/kuroonai/p2i/issues).
+
+## Development
 
 ```bash
 pip install -r requirements-dev.txt
-
-# Try the app by hand
-python main.py
 
 # Automated GUI tests (opens the window briefly)
 python -m pytest tests
@@ -208,11 +97,33 @@ python -m pytest tests
 python tests/check_release.py
 ```
 
-Run `tests/check_release.py` before `git push` and before uploading to PyPI. It uploads nothing.
+The code lives in the `p2i/` package; `main.py` at the top level only starts it. See [DISTRIBUTION.md](DISTRIBUTION.md) for the layout and packaging details.
+
+### Releasing
+
+Releases are built by [.github/workflows/release.yml](.github/workflows/release.yml):
+
+1. Update `p2i/version.py` and `release-notes.txt`.
+2. Run `python tests/check_release.py`.
+3. Optionally run the Release workflow by hand from the Actions page. This builds everything and publishes nothing, so the installers can be tried first.
+4. Push a tag such as `v1.1.1`.
+
+The tag runs the tests, builds the Windows installer, the Linux AppImage, the macOS disk image and the Python package, publishes to PyPI and creates the GitHub release.
+
+### Building the Windows installer by hand
+
+```bash
+pip install nuitka
+python -m nuitka --standalone --windows-console-mode=disable \
+  --windows-icon-from-ico=p2i/resources/icon/app_icon.ico \
+  --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i \
+  --output-filename=p2i.exe --output-dir=dist \
+  --assume-yes-for-downloads main.py
+```
+
+Then compile `installer.iss` with [Inno Setup](https://jrsoftware.org/isinfo.php).
 
 ## Dependencies
-
-### Python packages
 
 - Pillow >= 9.0.0
 - pypdfium2 >= 3.3.0
@@ -220,10 +131,10 @@ Run `tests/check_release.py` before `git push` and before uploading to PyPI. It 
 - reportlab >= 3.6.0
 - tkinterdnd2 >= 0.3.0
 
-### Optional
+## Support
 
-- **Ghostscript** — Required for optimal PDF compression. Download from [ghostscript.com](https://www.ghostscript.com/releases/gsdnld.html) and ensure `gswin64c` is on your PATH. p2i auto-detects Ghostscript and shows its status in the Compress PDF tab and status bar.
+If p2i is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/kuroonai).
 
 ## License
 
-This software is distributed under the MIT License. See the [LICENSE](LICENSE) file for more information.
+MIT. See [LICENSE](LICENSE).

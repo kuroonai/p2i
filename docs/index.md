@@ -34,29 +34,39 @@ The application is built with Python and uses industry-standard libraries like P
 
 ### System Requirements
 
-- **Operating System**: Windows 7/10/11, macOS 10.13+, or most Linux distributions
+- **Operating System**: Windows 10/11, Linux (x86_64), or macOS on Apple Silicon
 - **Disk Space**: Approximately 100MB
 - **RAM**: 2GB minimum (4GB recommended)
-- **Python**: Bundled with the application (no separate installation required)
+- **Python**: Bundled with the installers (no separate installation required)
 
 ### Installation Methods
 
+Download the files below from the [GitHub Releases](https://github.com/kuroonai/p2i/releases) page. The installers are not code-signed, so Windows and macOS ask for confirmation the first time you open them.
+
 #### Windows
-1. Download the installer (.exe) from the [GitHub Releases](https://github.com/kuroonai/p2i/releases) page
+1. Download `p2i-<version>-setup.exe`
 2. Run the installer and follow the on-screen instructions
 3. Launch p2i from the Start menu or desktop shortcut
 
 #### macOS
-1. Download the .dmg file from the [GitHub Releases](https://github.com/kuroonai/p2i/releases) page
-2. Open the .dmg file and drag the p2i application to your Applications folder
-3. Launch p2i from your Applications folder
-   
-   Note: You may need to right-click the app and select "Open" the first time to bypass macOS security warnings.
+1. Download `p2i-<version>-macos-arm64.dmg`
+2. Open it and drag p2i to your Applications folder
+3. The first time, right-click the app and select "Open" to get past the macOS security warning
 
 #### Linux
-1. Download the AppImage from the [GitHub Releases](https://github.com/kuroonai/p2i/releases) page
-2. Make it executable: `chmod +x p2i-x86_64.AppImage`
-3. Run the AppImage: `./p2i-x86_64.AppImage`
+1. Download `p2i-<version>-x86_64.AppImage`
+2. Make it executable: `chmod +x p2i-*.AppImage`
+3. Run it: `./p2i-*.AppImage`
+
+#### With pip
+Requires Python 3.9 or newer with Tk.
+
+```bash
+pip install p2i-tool
+p2i
+```
+
+The PyPI project is named `p2i-tool`; the command is `p2i`.
 
 #### From Source
 For developers or advanced users who want to run from source:
@@ -129,8 +139,8 @@ Reduce the file size of PDF documents while maintaining reasonable quality.
 
 1. Navigate to the "Compress PDF" tab
 2. Click "Browse..." to select the PDF file you want to compress
-3. Choose the compression level (Low, Medium, or High)
-4. Select the compression method (Auto, Image-based, or Direct)
+3. Choose the compression preset (Low, Medium, High, or Custom)
+4. Select the compression method (Auto, Ghostscript, Image-based, or Direct)
 5. Set the output directory and filename
 6. Click "Compress PDF" to create the optimized document
 
@@ -139,10 +149,12 @@ Reduce the file size of PDF documents while maintaining reasonable quality.
 - **Low**: Better quality, larger file size
 - **Medium**: Balanced quality and size
 - **High**: Lower quality, smaller file size
+- **Custom**: Set the DPI and image quality yourself
 
 #### Compression Methods
 
 - **Auto**: Analyzes content and selects the best method
+- **Ghostscript**: Usually the best results; needs [Ghostscript](https://www.ghostscript.com/releases/gsdnld.html) installed (p2i detects it automatically)
 - **Image-based**: Best for PDFs with many images or graphics
 - **Direct**: Best for text-heavy documents
 
@@ -171,7 +183,6 @@ Convert PDF pages to image files in various formats.
 - **DPI**: Set the resolution of the output images (72-600 DPI)
 - **Format**: Choose the image format (JPG, PNG, TIFF, BMP)
 - **Quality**: Adjust the quality setting for JPG output (10-100%)
-- **Threads**: Utilize multiple CPU cores for faster conversion
 
 #### Batch Mode
 
@@ -188,6 +199,7 @@ For converting multiple PDFs:
 - Preview a single page before converting all pages to check quality
 - For web use, 72-150 DPI is usually sufficient
 - For printing, consider 300 DPI or higher
+- No extra software is needed: p2i renders PDF pages itself
 
 ### PDF Security
 
@@ -225,6 +237,8 @@ When adding password protection, you can control:
 #### Tips
 
 - The owner password allows full access to the PDF, while the user password restricts actions based on permissions
+- If you leave the owner password blank, p2i sets a random one, so the restrictions cannot be removed with an empty password
+- If encryption fails, p2i stops with an error and saves nothing, so you never get an unprotected file by mistake
 - For watermarks to be visible but not intrusive, use 20-40% opacity
 - Diagonal watermarks (45° rotation) are harder to remove
 - Store secure passwords safely, as they cannot be recovered if lost
@@ -458,41 +472,21 @@ View, copy, and strip EXIF metadata from images.
 
 ## Advanced Usage
 
-### Command Line Interface
-
-p2i includes a command-line interface for automation and scripting:
-
-```bash
-# Merge PDFs
-python -m p2i merge -o output.pdf input1.pdf input2.pdf input3.pdf
-
-# Split PDF pages 1-5
-python -m p2i split -i input.pdf -o output_dir -r 1-5
-
-# Convert PDF to images
-python -m p2i pdf2img -i input.pdf -o output_dir -f jpg -d 300
-
-# Create PDF from images
-python -m p2i img2pdf -o output.pdf -s A4 input1.jpg input2.jpg
-```
-
-Run `python -m p2i --help` for a complete list of commands and options.
-
 ### Drag and Drop Support
 
-All tabs in the application support drag and drop:
+Drag files from your file explorer onto the p2i window. They are added to the tab that is showing:
 
-1. Simply drag files from your file explorer
-2. Drop them onto the appropriate tab
-3. The application will automatically add the files to the current operation
+- PDF files on the PDF tabs (several at once on Merge PDFs and PDF Organizer, one on the others)
+- Image files on the image tabs
+
+The status bar shows whether drag and drop is available. On Windows, drag and drop does not work if p2i is run as administrator.
 
 ### Configuration Options
 
-p2i stores user preferences in a configuration file located at:
+p2i stores user preferences in `settings.json` in a `.p2i` folder in your home directory:
 
-- Windows: `%APPDATA%\.p2i\settings.json`
-- macOS: `~/Library/Application Support/.p2i/settings.json`
-- Linux: `~/.p2i/settings.json`
+- Windows: `%USERPROFILE%\.p2i\settings.json`
+- macOS and Linux: `~/.p2i/settings.json`
 
 You can manually edit this file to change default settings.
 
@@ -508,7 +502,7 @@ You can manually edit this file to change default settings.
 #### Application doesn't start
 - Verify you have the correct version for your operating system
 - Check if your antivirus isn't blocking the application
-- Try running as administrator (Windows) or with sudo (Linux)
+- On Linux, make sure the AppImage is executable (`chmod +x`)
 
 #### Slow performance with large files
 - For PDFs larger than 50MB, operations may take longer
@@ -519,9 +513,14 @@ You can manually edit this file to change default settings.
 - You'll need the correct password to modify protected PDFs
 - Use the "PDF Security" tab to remove the password (if you know it)
 
-#### "Missing dependencies" warning
-- Some operations require additional software like Ghostscript
-- Follow the instructions in the warning message to install them
+#### Drag and drop does nothing
+- Check the status bar: it says whether drag and drop is available
+- On Windows, do not run p2i as administrator
+- Drop the kind of file the open tab works with (PDFs on PDF tabs, images on image tabs)
+
+#### Compression results are poor
+- Install Ghostscript for the best results (Help → Ghostscript Setup)
+- Try a different compression method; some PDFs are already optimized
 
 ### Getting Help
 
@@ -546,13 +545,13 @@ For code contributions:
 3. Make your changes and test them
 4. Submit a pull request with a clear description of the changes
 
-See the [CONTRIBUTING.md](https://github.com/kuroonai/p2i/blob/main/CONTRIBUTING.md) file for detailed guidelines.
+Before submitting, run the tests: `pip install -r requirements-dev.txt`, then `python -m pytest tests`.
 
 ## License
 
 p2i is released under the MIT License. This means you are free to use, modify, and distribute the software, even for commercial purposes, as long as you include the original copyright notice.
 
-See the [LICENSE](https://github.com/kuroonai/p2i/blob/main/LICENSE) file for the full text of the license.
+See the [LICENSE](https://github.com/kuroonai/p2i/blob/master/LICENSE) file for the full text of the license.
 
 ---
 
