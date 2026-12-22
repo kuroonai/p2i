@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=p2i
+Comment=PDF & Image Processing Tool
+Exec=p2i
+Icon=p2i
+Categories=Office;Graphics;
+Terminal=false

@@ -5,7 +5,7 @@ import platform
 import tkinter as tk
 from tkinter import ttk
 import webbrowser
-from styles import COLORS, FONTS
+from .styles import COLORS, FONTS
 
 
 def find_ghostscript():

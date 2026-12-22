@@ -4,8 +4,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pypdfium2 as pdfium
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 class PDFMergeTab:
     def __init__(self, parent):
@@ -88,11 +88,13 @@ class PDFMergeTab:
         self.info_label = ttk.Label(info_frame, text="Selected PDFs: 0 | Total Pages: 0")
         self.info_label.pack(fill="x", expand=True, padx=5, pady=5)
     
-    def add_pdfs(self):
-        file_paths = filedialog.askopenfilenames(
-            title="Select PDF Files",
-            filetypes=[("PDF Files", "*.pdf"), ("All Files", "*.*")]
-        )
+    def add_pdfs(self, file_paths=None):
+        """Add PDFs to the list; asks with a file dialog when none are given."""
+        if file_paths is None:
+            file_paths = filedialog.askopenfilenames(
+                title="Select PDF Files",
+                filetypes=[("PDF Files", "*.pdf"), ("All Files", "*.*")]
+            )
         
         if file_paths:
             for path in file_paths:

@@ -4,8 +4,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 class ImageToPDFTab:
     def __init__(self, parent):
@@ -138,16 +138,18 @@ class ImageToPDFTab:
         self.selected_image_label = ttk.Label(controls_frame, text="None selected")
         self.selected_image_label.pack(side="left", padx=5)
     
-    def add_images(self):
-        file_paths = filedialog.askopenfilenames(
-            title="Select Image Files",
-            filetypes=[
-                ("Image Files", "*.jpg *.jpeg *.png *.bmp *.tiff *.gif"),
-                ("JPEG", "*.jpg *.jpeg"),
-                ("PNG", "*.png"),
-                ("All Files", "*.*")
-            ]
-        )
+    def add_images(self, file_paths=None):
+        """Add images to the list; asks with a file dialog when none are given."""
+        if file_paths is None:
+            file_paths = filedialog.askopenfilenames(
+                title="Select Image Files",
+                filetypes=[
+                    ("Image Files", "*.jpg *.jpeg *.png *.bmp *.tiff *.gif"),
+                    ("JPEG", "*.jpg *.jpeg"),
+                    ("PNG", "*.png"),
+                    ("All Files", "*.*")
+                ]
+            )
         
         if file_paths:
             for path in file_paths:

@@ -12,8 +12,10 @@ except ImportError:
 
 
 class DragDropManager:
-    def __init__(self, master, settings, target_widgets=None):
+    def __init__(self, master, settings, target_widgets=None, on_drop=None):
         self.master = master
+        # Called with the list of dropped file paths.
+        self.on_drop = on_drop
         self.settings = settings
         self.target_widgets = target_widgets or []
         self.tkdnd_available = False
@@ -87,8 +89,8 @@ class DragDropManager:
         valid_files = [f for f in files if os.path.isfile(f)]
 
         # Notify the main application
-        if hasattr(self.master, "handle_dropped_files") and valid_files:
-            self.master.handle_dropped_files(valid_files)
+        if self.on_drop and valid_files:
+            self.on_drop(valid_files)
 
     def add_target_widget(self, widget):
         """Add a widget as a drop target"""

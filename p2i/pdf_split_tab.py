@@ -4,8 +4,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pypdfium2 as pdfium
-import utils
-from styles import COLORS, FONTS, create_drop_zone
+from . import utils
+from .styles import COLORS, FONTS, create_drop_zone
 
 class PDFSplitTab:
     def __init__(self, parent):

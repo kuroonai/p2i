@@ -1,0 +1,189 @@
+name: Release
+
+# Push a tag like v1.1.1 to build everything and publish it.
+# "Run workflow" on the Actions page builds everything but publishes nothing,
+# so the installers can be downloaded from the run and tried first.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements-dev.txt
+      - name: Tag must match p2i/version.py
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(python -c "exec(open('p2i/version.py').read()); print(VERSION)")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1
+          fi
+      - run: python -m pytest tests -q
+
+  python-package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: dist/*
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements.txt nuitka
+      - name: Read version
+        id: v
+        shell: bash
+        run: echo "version=$(python -c "exec(open('p2i/version.py').read()); print(VERSION)")" >> "$GITHUB_OUTPUT"
+      - name: Build with Nuitka
+        run: >
+          python -m nuitka --standalone --windows-console-mode=disable
+          --windows-icon-from-ico=p2i/resources/icon/app_icon.ico
+          --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i
+          --output-filename=p2i.exe --output-dir=dist
+          --assume-yes-for-downloads main.py
+      - name: Build installer with Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          iscc "/DMyAppVersion=${{ steps.v.outputs.version }}" installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: installer_output/*.exe
+
+  linux:
+    needs: test
+    # The oldest runner available, so the AppImage also runs on older distros.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-dev python3-tk patchelf xvfb
+      - name: Python environment (system Python, so Tk is the distro's own)
+        run: |
+          python3 -m venv --system-site-packages venv
+          venv/bin/pip install -r requirements.txt nuitka
+      - name: Read version
+        id: v
+        run: echo "version=$(python3 -c "exec(open('p2i/version.py').read()); print(VERSION)")" >> "$GITHUB_OUTPUT"
+      - name: Build with Nuitka
+        run: >
+          venv/bin/python -m nuitka --standalone
+          --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i
+          --output-filename=p2i --output-dir=dist
+          --assume-yes-for-downloads main.py
+      - name: Check that the built app starts
+        run: |
+          timeout 20 xvfb-run -a dist/main.dist/p2i || code=$?
+          # 124 = still running when the timeout hit, which is what we want.
+          [ "${code:-0}" = 124 ] || { echo "app exited with ${code:-0}"; exit 1; }
+      - name: Build AppImage
+        run: |
+          mkdir -p AppDir/usr/bin
+          cp -r dist/main.dist/. AppDir/usr/bin/
+          cp packaging/linux/AppRun packaging/linux/p2i.desktop AppDir/
+          chmod +x AppDir/AppRun
+          cp p2i/resources/icon/app_icon.png AppDir/p2i.png
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "p2i-${{ steps.v.outputs.version }}-x86_64.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: "*.AppImage"
+
+  macos:
+    needs: test
+    runs-on: macos-latest   # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements.txt nuitka imageio
+      - name: Read version
+        id: v
+        run: echo "version=$(python -c "exec(open('p2i/version.py').read()); print(VERSION)")" >> "$GITHUB_OUTPUT"
+      - name: Build app bundle with Nuitka
+        run: >
+          python -m nuitka --standalone --macos-create-app-bundle
+          --macos-app-name=p2i --macos-app-version=${{ steps.v.outputs.version }}
+          --macos-app-icon=p2i/resources/icon/app_icon.png
+          --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i
+          --output-dir=dist
+          --assume-yes-for-downloads main.py
+      - name: Build disk image
+        run: |
+          mkdir dmg
+          mv dist/main.app dmg/p2i.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname p2i -srcfolder dmg -ov -format UDZO "p2i-${{ steps.v.outputs.version }}-macos-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: "*.dmg"
+
+  publish-pypi:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [python-package, windows, linux, macos]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # PyPI trusted publishing; no API token is stored
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [python-package, windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: p2i ${{ github.ref_name }}
+          body_path: release-notes.txt
+          files: artifacts/*

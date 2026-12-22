@@ -5,8 +5,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 
 class ImageResizeTab:

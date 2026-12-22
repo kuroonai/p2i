@@ -13,7 +13,6 @@ def set_dialog_icon(dialog):
             # Try multiple icon locations for Windows
             for icon_path in [
                 os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", "icon", "app_icon.ico"),
-                os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "resources", "icon", "app_icon.ico"),
                 os.path.join("resources", "icon", "app_icon.ico"),
             ]:
                 if os.path.exists(icon_path):

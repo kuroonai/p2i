@@ -30,7 +30,9 @@ MANIFEST
 AppDir/
 *.spec
 *.yml
+!.github/**/*.yml
 *.desktop
+!packaging/**/*.desktop
 appimage-build/
 
 

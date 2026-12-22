@@ -5,8 +5,8 @@ import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
 import platform
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 class SupportTab:
     def __init__(self, parent):

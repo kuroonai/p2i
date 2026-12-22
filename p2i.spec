@@ -13,11 +13,11 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[
-        ('resources', 'resources'),
+        ('p2i/resources', 'p2i/resources'),
         (tcl_dir, 'tcl/tcl8.6'),
         (tk_dir, 'tcl/tk8.6'),
     ],
-    hiddenimports=['styles'],
+    hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -57,5 +57,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['resources/icon/app_icon.ico'],
+    icon=['p2i/resources/icon/app_icon.ico'],
 )

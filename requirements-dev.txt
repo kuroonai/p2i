@@ -1,0 +1,5 @@
+# Tools for testing and releasing; not needed to run p2i.
+-r requirements.txt
+pytest>=7.0
+build>=1.0
+twine>=4.0

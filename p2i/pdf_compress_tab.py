@@ -7,9 +7,9 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pypdfium2 as pdfium
 from PIL import Image
-import utils
-from styles import COLORS, FONTS
-from ghostscript_utils import create_gs_banner, get_ghostscript
+from . import utils
+from .styles import COLORS, FONTS
+from .ghostscript_utils import create_gs_banner, get_ghostscript
 
 try:
     from PyPDF2 import PdfReader, PdfWriter

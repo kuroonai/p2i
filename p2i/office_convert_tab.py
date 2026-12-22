@@ -5,7 +5,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import subprocess
-import utils
+from . import utils
 
 class OfficeConvertTab:
     def __init__(self, parent):

@@ -5,8 +5,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image
 from PIL.ExifTags import TAGS, GPSTAGS
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 
 class ImageMetadataTab:

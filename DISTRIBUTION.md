@@ -18,31 +18,16 @@ Before packaging, ensure your project structure is properly organized:
 
 ```
 p2i/
-├── main.py                 # Main application entry point
-├── version.py              # Centralized version string
-├── settings.py             # Settings management
-├── styles.py               # Modern UI theme and colors
-├── utils.py                # Utility functions
-├── drag_drop.py            # Drag and drop functionality
-├── ghostscript_utils.py    # Ghostscript detection and UI helpers
-├── contribute_dialog.py    # Contribution dialog
-├── pdf_merge_tab.py        # PDF tab modules
-├── pdf_split_tab.py
-├── pdf_compress_tab.py
-├── pdf_to_image_tab.py
-├── pdf_security_tab.py
-├── pdf_organizer_tab.py
-├── image_to_pdf_tab.py     # Image tab modules
-├── image_convert_tab.py
-├── image_resize_tab.py
-├── image_batch_tab.py
-├── image_watermark_tab.py
-├── image_metadata_tab.py
-├── support_tab.py          # Support/donation tab
-├── resources/
-│   └── icon/
-│       ├── app_icon.ico    # Windows icon
-│       └── app_icon.png    # Linux/macOS icon
+├── main.py                 # Launcher for running from source
+├── p2i/                    # The application package
+│   ├── main.py             # Main window and entry point
+│   ├── version.py          # Centralized version string
+│   ├── settings.py, styles.py, utils.py, drag_drop.py, ghostscript_utils.py
+│   ├── pdf_*_tab.py        # PDF tab modules
+│   ├── image_*_tab.py      # Image tab modules
+│   ├── support_tab.py, contribute_dialog.py
+│   └── resources/icon/     # app_icon.ico (Windows), app_icon.png (Linux/macOS)
+├── tests/                  # GUI tests and check_release.py
 ├── installer.iss           # Inno Setup installer script
 ├── LICENSE                 # MIT License
 ├── README.md               # User documentation

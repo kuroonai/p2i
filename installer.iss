@@ -1,13 +1,18 @@
 ; p2i Inno Setup Installer Script
 ; Build the exe first with:
-;   python -m nuitka --standalone --mingw64 --windows-console-mode=disable --windows-icon-from-ico=resources/icon/app_icon.ico --enable-plugin=tk-inter --include-data-dir=resources=resources --output-filename=p2i.exe --output-dir=dist --assume-yes-for-downloads main.py
+;   python -m nuitka --standalone --mingw64 --windows-console-mode=disable --windows-icon-from-ico=p2i/resources/icon/app_icon.ico --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i --output-filename=p2i.exe --output-dir=dist --assume-yes-for-downloads main.py
 ; Then compile this script with Inno Setup to create the installer.
+
+; The release workflow passes the version with /DMyAppVersion=...
+#ifndef MyAppVersion
+  #define MyAppVersion "1.1.1"
+#endif
 
 [Setup]
 AppId={{A3F2B8D1-7E4C-4A9F-B6D3-8F2E1C5A7B90}
 AppName=p2i
-AppVersion=1.1.0
-AppVerName=p2i 1.1.0
+AppVersion={#MyAppVersion}
+AppVerName=p2i {#MyAppVersion}
 AppPublisher=Naveen Vasudevan
 AppPublisherURL=https://github.com/kuroonai/p2i
 AppSupportURL=https://github.com/kuroonai/p2i/issues
@@ -17,8 +22,8 @@ DefaultGroupName=p2i
 AllowNoIcons=yes
 LicenseFile=LICENSE
 OutputDir=installer_output
-OutputBaseFilename=p2i-1.1.0-setup
-SetupIconFile=resources\icon\app_icon.ico
+OutputBaseFilename=p2i-{#MyAppVersion}-setup
+SetupIconFile=p2i\resources\icon\app_icon.ico
 UninstallDisplayIcon={app}\p2i.exe
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -41,9 +46,9 @@ Source: "dist\main.dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdir
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\p2i"; Filename: "{app}\p2i.exe"; IconFilename: "{app}\resources\icon\app_icon.ico"
+Name: "{group}\p2i"; Filename: "{app}\p2i.exe"; IconFilename: "{app}\p2i\resources\icon\app_icon.ico"
 Name: "{group}\{cm:UninstallProgram,p2i}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\p2i"; Filename: "{app}\p2i.exe"; IconFilename: "{app}\resources\icon\app_icon.ico"; Tasks: desktopicon
+Name: "{autodesktop}\p2i"; Filename: "{app}\p2i.exe"; IconFilename: "{app}\p2i\resources\icon\app_icon.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\p2i.exe"; Description: "Launch p2i"; Flags: nowait postinstall skipifsilent

@@ -8,8 +8,8 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 import pypdfium2 as pdfium
 from PIL import Image, ImageTk
 from PyPDF2 import PdfReader, PdfWriter
-import utils
-from styles import COLORS, FONTS
+from . import utils
+from .styles import COLORS, FONTS
 
 class PDFOrganizerTab:
     def __init__(self, parent):

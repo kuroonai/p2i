@@ -5,8 +5,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import platform
 import subprocess
-from version import VERSION
-import utils
+from .version import VERSION
+from . import utils
 
 
 def _make_scrollable_tab(notebook, tab_text):

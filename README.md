@@ -161,6 +161,19 @@ If you encounter error messages, they will appear in dialog boxes with details a
 - Memory limitations with very large files
 - Missing dependencies
 
+## Install with pip
+
+```bash
+pip install p2i-tool
+p2i
+```
+
+The PyPI project is named `p2i-tool`; the command is `p2i`.
+
+## Releasing
+
+Releases are built by [.github/workflows/release.yml](.github/workflows/release.yml). Update `p2i/version.py` and `release-notes.txt`, run `python tests/check_release.py`, then push a tag such as `v1.1.1`. The workflow tests, builds the Windows installer, Linux AppImage, macOS disk image and Python package, publishes to PyPI and creates the GitHub release.
+
 ## Pre-built Installers
 
 ### Windows
@@ -173,13 +186,31 @@ If you encounter error messages, they will appear in dialog boxes with details a
 
 ```bash
 python -m nuitka --standalone --mingw64 --windows-console-mode=disable \
-  --windows-icon-from-ico=resources/icon/app_icon.ico \
-  --enable-plugin=tk-inter --include-data-dir=resources=resources \
+  --windows-icon-from-ico=p2i/resources/icon/app_icon.ico \
+  --enable-plugin=tk-inter --include-package=p2i --include-package-data=p2i \
   --output-filename=p2i.exe --output-dir=dist \
   --assume-yes-for-downloads main.py
 ```
 
 Then use the included `installer.iss` with [Inno Setup](https://jrsoftware.org/isinfo.php) to create the installer.
+
+## Testing before a release
+
+```bash
+pip install -r requirements-dev.txt
+
+# Try the app by hand
+python main.py
+
+# Automated GUI tests (opens the window briefly)
+python -m pytest tests
+
+# Full pre-release check: tests, build, metadata check, then installs the
+# wheel into a clean environment and starts the app from it
+python tests/check_release.py
+```
+
+Run `tests/check_release.py` before `git push` and before uploading to PyPI. It uploads nothing.
 
 ## Dependencies
 
